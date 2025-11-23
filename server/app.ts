@@ -6,8 +6,12 @@ import express, {
   Response,
   NextFunction,
 } from "express";
+import session from "express-session";
+import createMemoryStore from "memorystore";
 
 import { registerRoutes } from "./routes";
+
+const MemoryStore = createMemoryStore(session);
 
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
@@ -27,6 +31,18 @@ declare module 'http' {
     rawBody: unknown
   }
 }
+
+// Session middleware for cart management
+app.use(session({
+  cookie: { maxAge: 86400000 }, // 24 hours
+  store: new MemoryStore({
+    checkPeriod: 86400000 // prune expired entries every 24h
+  }),
+  resave: false,
+  saveUninitialized: true,
+  secret: process.env.SESSION_SECRET || "shopindia-secret-key-development"
+}));
+
 app.use(express.json({
   verify: (req, _res, buf) => {
     req.rawBody = buf;

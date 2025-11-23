@@ -146,7 +146,7 @@ export function Header({ cartItemCount, onCartClick, onSearchChange }: HeaderPro
           <Link href="/">
             <button className="flex items-center gap-2 hover-elevate px-3 py-2 rounded-md" data-testid="link-logo">
               <ShoppingCart className="w-6 h-6 md:w-7 md:h-7" />
-              <span className="font-heading font-bold text-xl md:text-2xl">ShopIndia</span>
+              <span className="font-heading font-bold text-xl md:text-2xl">GroceryMart</span>
             </button>
           </Link>
 
@@ -156,7 +156,7 @@ export function Header({ cartItemCount, onCartClick, onSearchChange }: HeaderPro
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <Input
                 type="search"
-                placeholder="Search for products, brands and more..."
+                placeholder="Search for groceries, vegetables, spices and more..."
                 className="pl-10 bg-background text-foreground border-0 h-10"
                 value={searchValue}
                 onChange={handleSearchChange}
@@ -191,7 +191,7 @@ export function Header({ cartItemCount, onCartClick, onSearchChange }: HeaderPro
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               type="search"
-              placeholder="Search products..."
+              placeholder="Search for groceries..."
               className="pl-9 bg-background text-foreground border-0 h-9 text-sm"
               value={searchValue}
               onChange={handleSearchChange}

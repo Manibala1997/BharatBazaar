@@ -55,28 +55,28 @@ export function Header({ cartItemCount, onCartClick, onSearchChange }: HeaderPro
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-background border-b">
+    <header className="sticky top-0 z-50 bg-primary text-primary-foreground">
       {/* Top bar - Hidden on mobile */}
-      <div className="hidden md:block bg-muted">
+      <div className="hidden md:block bg-primary/90">
         <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between text-sm">
-          <div className="flex items-center gap-2 text-muted-foreground">
+          <div className="flex items-center gap-2 text-primary-foreground/80">
             <MapPin className="w-4 h-4" />
             <span data-testid="text-location">Deliver to Mumbai 400001</span>
           </div>
           <div className="flex items-center gap-4">
             <Link href="/orders">
-              <button className="text-muted-foreground hover-elevate px-3 py-1 rounded-md" data-testid="link-orders">
+              <button className="text-primary-foreground/80 hover-elevate px-3 py-1 rounded-md" data-testid="link-orders">
                 Returns & Orders
               </button>
             </Link>
             {user ? (
               <div className="flex items-center gap-3">
-                <button className="text-muted-foreground hover-elevate px-3 py-1 rounded-md flex items-center gap-2" data-testid="button-account">
+                <button className="text-primary-foreground/80 hover-elevate px-3 py-1 rounded-md flex items-center gap-2" data-testid="button-account">
                   <User className="w-4 h-4" />
                   <span>{user.username}</span>
                 </button>
                 <button 
-                  className="text-muted-foreground hover-elevate px-3 py-1 rounded-md flex items-center gap-2"
+                  className="text-primary-foreground/80 hover-elevate px-3 py-1 rounded-md flex items-center gap-2"
                   onClick={handleLogout}
                   data-testid="button-logout"
                 >
@@ -86,7 +86,7 @@ export function Header({ cartItemCount, onCartClick, onSearchChange }: HeaderPro
               </div>
             ) : (
               <Link href="/login">
-                <button className="text-muted-foreground hover-elevate px-3 py-1 rounded-md flex items-center gap-2" data-testid="button-login">
+                <button className="text-primary-foreground/80 hover-elevate px-3 py-1 rounded-md flex items-center gap-2" data-testid="button-login">
                   <User className="w-4 h-4" />
                   <span>Sign In</span>
                 </button>
@@ -97,7 +97,7 @@ export function Header({ cartItemCount, onCartClick, onSearchChange }: HeaderPro
       </div>
 
       {/* Main header */}
-      <div className="bg-primary text-primary-foreground">
+      <div className="bg-primary text-primary-foreground border-b border-primary-foreground/10">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4 md:gap-6">
           {/* Mobile menu */}
           <Sheet>

@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertCartItemSchema, insertOrderSchema } from "@shared/schema";
+import { insertCartItemSchema, insertOrderSchema, insertUserSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -9,6 +9,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const getSessionId = (req: any): string => {
     return req.sessionID;
   };
+
+  // Auth endpoints
+  app.post("/api/auth/signup", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      // Validate
+      if (!username || !password) {
+        return res.status(400).json({ error: "Username and password required" });
+      }
+
+      // Check if user exists
+      const existingUser = await storage.getUserByUsername(username);
+      if (existingUser) {
+        return res.status(400).json({ error: "Username already exists" });
+      }
+
+      // Create user (in production, password should be hashed)
+      const user = await storage.createUser({ username, password });
+      
+      // Store in session
+      (req.session as any).userId = user.id;
+      (req.session as any).username = user.username;
+
+      res.status(201).json({ id: user.id, username: user.username });
+    } catch (error) {
+      console.error("Error signing up:", error);
+      res.status(500).json({ error: "Failed to create account" });
+    }
+  });
+
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+
+      // Validate
+      if (!username || !password) {
+        return res.status(400).json({ error: "Username and password required" });
+      }
+
+      // Find user
+      const user = await storage.getUserByUsername(username);
+      if (!user || user.password !== password) {
+        return res.status(401).json({ error: "Invalid credentials" });
+      }
+
+      // Store in session
+      (req.session as any).userId = user.id;
+      (req.session as any).username = user.username;
+
+      res.json({ id: user.id, username: user.username });
+    } catch (error) {
+      console.error("Error logging in:", error);
+      res.status(500).json({ error: "Failed to login" });
+    }
+  });
+
+  app.post("/api/auth/logout", async (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ error: "Failed to logout" });
+      }
+      res.json({ success: true });
+    });
+  });
+
+  app.get("/api/user", async (req, res) => {
+    const userId = (req.session as any).userId;
+    const username = (req.session as any).username;
+    
+    if (userId && username) {
+      res.json({ id: userId, username });
+    } else {
+      res.json(null);
+    }
+  });
 
   // GET /api/categories - Get all categories
   app.get("/api/categories", async (req, res) => {

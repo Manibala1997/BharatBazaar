@@ -33,6 +33,12 @@ export const cartItems = pgTable("cart_items", {
   sessionId: text("session_id").notNull(),
 });
 
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey(),
+  username: text("username").notNull().unique(),
+  password: text("password").notNull(),
+});
+
 export const orders = pgTable("orders", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   sessionId: text("session_id").notNull(),
@@ -48,6 +54,11 @@ export const orders = pgTable("orders", {
   pincode: text("pincode").notNull(),
   status: text("status").notNull().default("pending"),
 });
+
+// User schemas
+export const insertUserSchema = createInsertSchema(users);
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type User = typeof users.$inferSelect;
 
 // Category schemas
 export const insertCategorySchema = createInsertSchema(categories);

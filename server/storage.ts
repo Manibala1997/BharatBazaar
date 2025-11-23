@@ -1,7 +1,11 @@
-import { type Category, type Product, type CartItem, type CartItemWithProduct, type Order, type InsertCartItem, type InsertOrder } from "@shared/schema";
+import { type Category, type Product, type CartItem, type CartItemWithProduct, type Order, type InsertCartItem, type InsertOrder, type User, type InsertUser } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
+  // Users
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  
   // Categories
   getCategories(): Promise<Category[]>;
   getCategoryBySlug(slug: string): Promise<Category | undefined>;
@@ -22,12 +26,14 @@ export interface IStorage {
 }
 
 export class MemStorage implements IStorage {
+  private users: Map<string, User>;
   private categories: Map<string, Category>;
   private products: Map<string, Product>;
   private cartItems: Map<string, CartItem>;
   private orders: Map<string, Order>;
 
   constructor() {
+    this.users = new Map();
     this.categories = new Map();
     this.products = new Map();
     this.cartItems = new Map();
@@ -88,6 +94,18 @@ export class MemStorage implements IStorage {
     ];
 
     products.forEach(prod => this.products.set(prod.id, prod));
+  }
+
+  // User methods
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(user => user.username === username);
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const id = randomUUID();
+    const user: User = { ...insertUser, id };
+    this.users.set(id, user);
+    return user;
   }
 
   // Category methods

@@ -1,10 +1,13 @@
-import { ShoppingCart, Search, MapPin, User, Menu } from "lucide-react";
-import { Link } from "wouter";
+import { ShoppingCart, Search, MapPin, User, Menu, LogOut } from "lucide-react";
+import { Link, useLocation } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useQuery } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface HeaderProps {
   cartItemCount: number;
@@ -12,8 +15,38 @@ interface HeaderProps {
   onSearchChange: (value: string) => void;
 }
 
+interface User {
+  id: string;
+  username: string;
+}
+
 export function Header({ cartItemCount, onCartClick, onSearchChange }: HeaderProps) {
+  const [, navigate] = useLocation();
   const [searchValue, setSearchValue] = useState("");
+  const { toast } = useToast();
+
+  // Fetch current user
+  const { data: user } = useQuery<User | null>({
+    queryKey: ["/api/user"],
+  });
+
+  const handleLogout = async () => {
+    try {
+      await apiRequest("POST", "/api/auth/logout", {});
+      await queryClient.invalidateQueries({ queryKey: ["/api/user"] });
+      toast({
+        title: "Logged out",
+        description: "You have been logged out successfully",
+      });
+      navigate("/");
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to logout",
+        variant: "destructive",
+      });
+    }
+  };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -36,10 +69,29 @@ export function Header({ cartItemCount, onCartClick, onSearchChange }: HeaderPro
                 Returns & Orders
               </button>
             </Link>
-            <button className="text-muted-foreground hover-elevate px-3 py-1 rounded-md flex items-center gap-2" data-testid="button-account">
-              <User className="w-4 h-4" />
-              <span>Account</span>
-            </button>
+            {user ? (
+              <div className="flex items-center gap-3">
+                <button className="text-muted-foreground hover-elevate px-3 py-1 rounded-md flex items-center gap-2" data-testid="button-account">
+                  <User className="w-4 h-4" />
+                  <span>{user.username}</span>
+                </button>
+                <button 
+                  className="text-muted-foreground hover-elevate px-3 py-1 rounded-md flex items-center gap-2"
+                  onClick={handleLogout}
+                  data-testid="button-logout"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Logout</span>
+                </button>
+              </div>
+            ) : (
+              <Link href="/login">
+                <button className="text-muted-foreground hover-elevate px-3 py-1 rounded-md flex items-center gap-2" data-testid="button-login">
+                  <User className="w-4 h-4" />
+                  <span>Sign In</span>
+                </button>
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -66,9 +118,26 @@ export function Header({ cartItemCount, onCartClick, onSearchChange }: HeaderPro
                     My Orders
                   </button>
                 </Link>
-                <button className="w-full text-left px-4 py-2 hover-elevate rounded-md" data-testid="button-account-mobile">
-                  Account
-                </button>
+                {user ? (
+                  <>
+                    <button className="w-full text-left px-4 py-2 hover-elevate rounded-md" data-testid="button-account-mobile">
+                      {user.username}
+                    </button>
+                    <button 
+                      className="w-full text-left px-4 py-2 hover-elevate rounded-md"
+                      onClick={handleLogout}
+                      data-testid="button-logout-mobile"
+                    >
+                      Logout
+                    </button>
+                  </>
+                ) : (
+                  <Link href="/login">
+                    <button className="w-full text-left px-4 py-2 hover-elevate rounded-md" data-testid="button-login-mobile">
+                      Sign In
+                    </button>
+                  </Link>
+                )}
               </div>
             </SheetContent>
           </Sheet>
